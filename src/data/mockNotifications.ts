@@ -1,0 +1,121 @@
+import { subDays, subHours, subMinutes } from 'date-fns';
+import type { Notification } from '../store/useNotificationStore';
+
+const now = new Date();
+
+export const mockNotifications: Notification[] = [
+  {
+    id: 'mock-notif-01',
+    type: 'low_moisture',
+    title: 'Low Moisture Alert',
+    message: 'Soil moisture has dropped to 28%. Your Fern prefers 50-80%. Consider watering soon.',
+    timestamp: subMinutes(now, 12),
+    read: false,
+  },
+  {
+    id: 'mock-notif-02',
+    type: 'watering_complete',
+    title: 'Watering Complete',
+    message: 'Auto watering dispensed 150ml. Moisture level restored to 65%.',
+    timestamp: subHours(now, 2),
+    read: false,
+  },
+  {
+    id: 'mock-notif-03',
+    type: 'water_refill',
+    title: 'Reservoir Running Low',
+    message: 'Water reservoir is at 18%. Please refill to ensure uninterrupted watering.',
+    timestamp: subHours(now, 5),
+    read: false,
+  },
+  {
+    id: 'mock-notif-04',
+    type: 'ph_alert',
+    title: 'pH Level Warning',
+    message: 'Soil pH has drifted to 5.7, which is below the ideal range of 6.0-7.5. Monitor for changes.',
+    timestamp: subHours(now, 8),
+    read: true,
+  },
+  {
+    id: 'mock-notif-05',
+    type: 'connection',
+    title: 'Connection Restored',
+    message: 'WiFi connection re-established after a 3-minute interruption. All sensors reporting normally.',
+    timestamp: subHours(now, 14),
+    read: true,
+  },
+  {
+    id: 'mock-notif-06',
+    type: 'watering_complete',
+    title: 'Watering Complete',
+    message: 'Manual watering dispensed 200ml. Moisture level restored to 70%.',
+    timestamp: subDays(now, 1),
+    read: true,
+  },
+  {
+    id: 'mock-notif-07',
+    type: 'bacteria',
+    title: 'Bacteria Detected',
+    message: 'Trace bacteria levels detected in water reservoir. Consider cleaning the reservoir and replacing water.',
+    timestamp: subDays(now, 1),
+    read: false,
+  },
+  {
+    id: 'mock-notif-08',
+    type: 'weekly_summary',
+    title: 'Weekly Plant Report',
+    message: 'Your Fern had a good week! Average moisture: 54%, 3 waterings performed, health score: 87/100.',
+    timestamp: subDays(now, 2),
+    read: true,
+  },
+  {
+    id: 'mock-notif-09',
+    type: 'low_moisture',
+    title: 'Low Moisture Alert',
+    message: 'Soil moisture dropped to 32%. Auto watering has been triggered.',
+    timestamp: subDays(now, 3),
+    read: true,
+  },
+  {
+    id: 'mock-notif-10',
+    type: 'watering_complete',
+    title: 'Watering Complete',
+    message: 'Auto watering dispensed 175ml. Moisture level restored to 62%.',
+    timestamp: subDays(now, 3),
+    read: true,
+  },
+  {
+    id: 'mock-notif-11',
+    type: 'ph_alert',
+    title: 'pH Returning to Normal',
+    message: 'Soil pH has returned to 6.5, back within the ideal range. No action needed.',
+    timestamp: subDays(now, 4),
+    read: true,
+  },
+  {
+    id: 'mock-notif-12',
+    type: 'connection',
+    title: 'Bluetooth Connected',
+    message: 'New Bluetooth connection established with your phone. Sensor data syncing.',
+    timestamp: subDays(now, 5),
+    read: true,
+  },
+  {
+    id: 'mock-notif-13',
+    type: 'water_refill',
+    title: 'Reservoir Refilled',
+    message: 'Water reservoir detected as full (100%). Ready for automatic watering.',
+    timestamp: subDays(now, 5),
+    read: true,
+  },
+  {
+    id: 'mock-notif-14',
+    type: 'weekly_summary',
+    title: 'Weekly Plant Report',
+    message: 'Your Fern had an average week. Average moisture: 48%, 2 waterings performed, health score: 79/100.',
+    timestamp: subDays(now, 9),
+    read: true,
+  },
+];
+
+export default mockNotifications;
