@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-interface SensorState {
+export interface SensorSnapshot {
   moisture: number;
   pH: number;
   waterQuality: number;
@@ -12,8 +12,14 @@ interface SensorState {
   plantName: string;
   plantType: string;
   potName: string;
+}
+
+interface SensorState extends SensorSnapshot {
   isWatering: boolean;
   demoMode: boolean;
+  // A saved snapshot of the admin's own pot, captured before
+  // entering an impersonation session so we can restore it after.
+  savedSnapshot: SensorSnapshot | null;
   // Actions
   setMoisture: (v: number) => void;
   setPH: (v: number) => void;
@@ -24,9 +30,12 @@ interface SensorState {
   setPlantInfo: (name: string, type: string) => void;
   setPotName: (name: string) => void;
   toggleDemoMode: () => void;
+  loadSnapshot: (snapshot: SensorSnapshot) => void;
+  saveCurrentAsSnapshot: () => void;
+  restoreSnapshot: () => void;
 }
 
-export const useSensorStore = create<SensorState>((set) => ({
+const DEFAULT_STATE: SensorSnapshot = {
   moisture: 65,
   pH: 6.8,
   waterQuality: 82,
@@ -38,8 +47,13 @@ export const useSensorStore = create<SensorState>((set) => ({
   plantName: 'My Fern',
   plantType: 'fern',
   potName: 'Living Room Pot',
+};
+
+export const useSensorStore = create<SensorState>((set, get) => ({
+  ...DEFAULT_STATE,
   isWatering: false,
   demoMode: false,
+  savedSnapshot: null,
 
   setMoisture: (v) => set({ moisture: v }),
   setPH: (v) => set({ pH: v }),
@@ -58,6 +72,42 @@ export const useSensorStore = create<SensorState>((set) => ({
   setPlantInfo: (name, type) => set({ plantName: name, plantType: type }),
   setPotName: (name) => set({ potName: name }),
   toggleDemoMode: () => set((state) => ({ demoMode: !state.demoMode })),
+
+  loadSnapshot: (snapshot) =>
+    set({
+      ...snapshot,
+      isWatering: false,
+    }),
+
+  saveCurrentAsSnapshot: () => {
+    const s = get();
+    set({
+      savedSnapshot: {
+        moisture: s.moisture,
+        pH: s.pH,
+        waterQuality: s.waterQuality,
+        bacteriaDetected: s.bacteriaDetected,
+        isConnected: s.isConnected,
+        connectionType: s.connectionType,
+        lastWatered: s.lastWatered,
+        waterLevel: s.waterLevel,
+        plantName: s.plantName,
+        plantType: s.plantType,
+        potName: s.potName,
+      },
+    });
+  },
+
+  restoreSnapshot: () => {
+    const snap = get().savedSnapshot;
+    if (snap) {
+      set({
+        ...snap,
+        isWatering: false,
+        savedSnapshot: null,
+      });
+    }
+  },
 }));
 
 export default useSensorStore;

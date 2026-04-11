@@ -11,11 +11,17 @@ export interface AuthUser {
 
 interface AuthState {
   user: AuthUser | null;
+  // When admin is impersonating a user, this holds that user. The "real"
+  // logged-in admin remains in `user`. UI should treat `viewingAs ?? user`
+  // as the effective identity for display purposes.
+  viewingAs: AuthUser | null;
   isAuthenticated: boolean;
   error: string | null;
   signIn: (email: string, password: string) => Promise<boolean>;
   signOut: () => void;
   hydrate: () => void;
+  startImpersonation: (target: AuthUser) => void;
+  stopImpersonation: () => void;
 }
 
 // Hardcoded credentials for the prototype.
@@ -49,6 +55,7 @@ function readPersistedUser(): AuthUser | null {
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
+  viewingAs: null,
   isAuthenticated: false,
   error: null,
 
@@ -66,7 +73,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         role: 'admin',
       };
       persistUser(user);
-      set({ user, isAuthenticated: true, error: null });
+      set({ user, isAuthenticated: true, error: null, viewingAs: null });
       return true;
     }
 
@@ -76,7 +83,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   signOut: () => {
     persistUser(null);
-    set({ user: null, isAuthenticated: false, error: null });
+    set({ user: null, isAuthenticated: false, error: null, viewingAs: null });
   },
 
   hydrate: () => {
@@ -85,6 +92,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ user, isAuthenticated: true });
     }
   },
+
+  startImpersonation: (target) => set({ viewingAs: target }),
+  stopImpersonation: () => set({ viewingAs: null }),
 }));
 
 export default useAuthStore;
