@@ -1,4 +1,4 @@
-import { useRef, useCallback, ChangeEvent } from 'react';
+import { useRef, useCallback, type ChangeEvent } from 'react';
 
 interface SliderProps {
   value: number;

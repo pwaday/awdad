@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 

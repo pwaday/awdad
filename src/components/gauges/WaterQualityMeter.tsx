@@ -17,9 +17,6 @@ export default function WaterQualityMeter({ value }: WaterQualityMeterProps) {
   const color = getQualityColor(clampedValue);
   const label = getQualityLabel(clampedValue);
 
-  const filledLength = CIRCUMFERENCE * (clampedValue / 100);
-  const dashOffset = CIRCUMFERENCE - filledLength;
-
   const cx = DIAMETER / 2;
   const cy = DIAMETER / 2;
 

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { motion, useSpring, useTransform } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { getMoistureColor } from '../../styles/theme';
 
 interface MoistureGaugeProps {
@@ -63,14 +63,10 @@ export default function MoistureGauge({
     springValue.set(clampedValue);
   }, [clampedValue, springValue]);
 
-  const animatedOffset = useTransform(springValue, (v: number) => {
+  const animatedOffset: MotionValue<number> = useTransform(springValue, (v: number) => {
     const filled = arcLength * (v / 100);
     return arcLength - filled;
   });
-
-  const animatedText = useTransform(springValue, (v: number) =>
-    Math.round(v),
-  );
 
   // Generate the glow filter ID unique to this instance
   const filterId = useMemo(
@@ -157,18 +153,14 @@ export default function MoistureGauge({
 
         {/* Center text overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <motion.span
+          <span
             className={`${config.fontSize} font-bold text-text-primary leading-none`}
           >
-            {animate ? (
-              <AnimatedNumber value={animatedText} />
-            ) : (
-              `${clampedValue}`
-            )}
+            {animate ? <AnimatedNumber value={springValue} /> : clampedValue}
             <span className={`${size === 'lg' ? 'text-xl' : 'text-sm'} font-medium text-text-secondary`}>
               %
             </span>
-          </motion.span>
+          </span>
           <span className={`${config.labelSize} text-text-secondary mt-1`}>
             Moisture
           </span>
@@ -179,8 +171,15 @@ export default function MoistureGauge({
 }
 
 /**
- * Helper component that renders a framer-motion MotionValue as text.
+ * Subscribes to a MotionValue and renders its rounded value as text.
  */
-function AnimatedNumber({ value }: { value: ReturnType<typeof useTransform> }) {
-  return <motion.span>{value}</motion.span>;
+function AnimatedNumber({ value }: { value: MotionValue<number> }) {
+  const [display, setDisplay] = useState(() => Math.round(value.get()));
+  useEffect(() => {
+    const unsubscribe = value.on('change', (latest) => {
+      setDisplay(Math.round(latest));
+    });
+    return unsubscribe;
+  }, [value]);
+  return <>{display}</>;
 }

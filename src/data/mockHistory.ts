@@ -1,4 +1,4 @@
-import { subDays, subHours, subMinutes, setHours, setMinutes } from 'date-fns';
+import { subDays, setHours, setMinutes } from 'date-fns';
 import type { HistoryEvent } from '../store/useHistoryStore';
 
 const now = new Date();
