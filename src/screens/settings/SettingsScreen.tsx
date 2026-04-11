@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, Wifi, Bluetooth, Leaf, FlaskConical, Info } from 'lucide-react';
+import { ChevronRight, Wifi, Bluetooth, Leaf, FlaskConical, Info, LogOut, User } from 'lucide-react';
 import TopBar from '../../components/layout/TopBar';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Toggle from '../../components/ui/Toggle';
 import Slider from '../../components/ui/Slider';
 import { useSensorStore } from '../../store/useSensorStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import { plantCatalog } from '../../data/mockPlants';
 
 type NotifPrefs = {
@@ -22,6 +23,13 @@ export default function SettingsScreen() {
   const navigate = useNavigate();
   const { plantName, plantType, potName, setPotName, isConnected, connectionType, demoMode, toggleDemoMode } =
     useSensorStore();
+  const user = useAuthStore((s) => s.user);
+  const signOut = useAuthStore((s) => s.signOut);
+
+  const handleSignOut = () => {
+    signOut();
+    navigate('/signin', { replace: true });
+  };
 
   const [isEditingPot, setIsEditingPot] = useState(false);
   const [potInput, setPotInput] = useState(potName);
@@ -60,6 +68,33 @@ export default function SettingsScreen() {
       <TopBar title="Settings" />
 
       <div className="px-4 pt-2 pb-4 flex flex-col gap-4">
+        {/* Account */}
+        {user && (
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary mb-2 px-1">
+              Account
+            </p>
+            <Card padding="sm">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-green-primary flex items-center justify-center">
+                  <User size={18} className="text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-text-primary truncate">{user.name}</p>
+                    {user.role === 'admin' && (
+                      <Badge variant="success" size="sm">
+                        Admin
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-text-secondary truncate">{user.email}</p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
         {/* Plant Profile */}
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary mb-2 px-1">
@@ -243,6 +278,18 @@ export default function SettingsScreen() {
               </div>
             </div>
           </Card>
+        </div>
+
+        {/* Sign Out */}
+        <div className="mt-2">
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={handleSignOut}
+            className="w-full h-12 rounded-xl bg-danger/10 border border-danger/30 text-danger font-semibold text-sm flex items-center justify-center gap-2 hover:bg-danger/15 transition-colors"
+          >
+            <LogOut size={18} />
+            Sign Out
+          </motion.button>
         </div>
       </div>
     </motion.div>
