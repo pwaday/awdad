@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sprout, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
+import { Sprout, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import StatusBar from '../../components/layout/StatusBar';
+import FloatingLeaves from '../../components/illustrations/FloatingLeaves';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useToastStore } from '../../store/useToastStore';
 
 export default function SignInScreen() {
   const navigate = useNavigate();
   const signIn = useAuthStore((s) => s.signIn);
   const error = useAuthStore((s) => s.error);
+  const showToast = useToastStore((s) => s.show);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +25,7 @@ export default function SignInScreen() {
     const ok = await signIn(email, password);
     setLoading(false);
     if (ok) {
+      showToast('Welcome back to Verdant', 'success');
       navigate('/welcome');
     }
   };
@@ -32,11 +36,18 @@ export default function SignInScreen() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="h-full flex flex-col bg-gradient-to-b from-green-primary to-teal"
+      className="relative h-full flex flex-col bg-gradient-to-br from-green-primary via-emerald-700 to-teal overflow-hidden"
     >
+      {/* Decorative ambient blobs */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-400/30 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 -right-20 w-64 h-64 rounded-full bg-teal-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 left-1/4 w-80 h-80 rounded-full bg-green-light/20 blur-3xl" />
+
+      <FloatingLeaves count={10} />
+
       <StatusBar dark />
 
-      <div className="flex-1 flex flex-col px-6 pt-10 pb-8">
+      <div className="relative flex-1 flex flex-col px-6 pt-10 pb-8 z-10">
         {/* Header */}
         <motion.div
           initial={{ y: -12, opacity: 0 }}
@@ -44,11 +55,23 @@ export default function SignInScreen() {
           transition={{ delay: 0.1 }}
           className="flex flex-col items-center mb-10"
         >
-          <div className="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4">
-            <Sprout size={32} className="text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-white mb-1">Welcome back</h1>
-          <p className="text-sm text-white/80">Sign in to your Verdant account</p>
+          <motion.div
+            initial={{ scale: 0.8, rotate: -10 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+            className="relative w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 shadow-2xl shadow-green-primary/40 border border-white/20"
+          >
+            <Sprout size={36} className="text-white" />
+            <motion.div
+              animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -top-1 -right-1"
+            >
+              <Sparkles size={14} className="text-amber" />
+            </motion.div>
+          </motion.div>
+          <h1 className="text-3xl font-bold text-white mb-1 tracking-tight">Verdant</h1>
+          <p className="text-sm text-white/80">Smart care for your plants</p>
         </motion.div>
 
         {/* Form */}

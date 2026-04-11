@@ -9,6 +9,7 @@ import Toggle from '../../components/ui/Toggle';
 import Slider from '../../components/ui/Slider';
 import { useSensorStore } from '../../store/useSensorStore';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useToastStore } from '../../store/useToastStore';
 import { plantCatalog } from '../../data/mockPlants';
 
 type NotifPrefs = {
@@ -24,10 +25,14 @@ export default function SettingsScreen() {
   const { plantName, plantType, potName, setPotName, isConnected, connectionType, demoMode, toggleDemoMode } =
     useSensorStore();
   const user = useAuthStore((s) => s.user);
+  const viewingAs = useAuthStore((s) => s.viewingAs);
   const signOut = useAuthStore((s) => s.signOut);
+  const showToast = useToastStore((s) => s.show);
+  const displayUser = viewingAs ?? user;
 
   const handleSignOut = () => {
     signOut();
+    showToast('Signed out', 'info');
     navigate('/signin', { replace: true });
   };
 
@@ -48,6 +53,7 @@ export default function SettingsScreen() {
   const savePotName = () => {
     if (potInput.trim()) {
       setPotName(potInput.trim());
+      showToast('Pot name updated', 'success');
     } else {
       setPotInput(potName);
     }
@@ -69,26 +75,34 @@ export default function SettingsScreen() {
 
       <div className="px-4 pt-2 pb-4 flex flex-col gap-4">
         {/* Account */}
-        {user && (
+        {displayUser && (
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary mb-2 px-1">
               Account
             </p>
-            <Card padding="sm">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-green-primary flex items-center justify-center">
-                  <User size={18} className="text-white" />
+            <Card padding="sm" className="relative overflow-hidden">
+              <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br from-green-primary/15 to-teal/15 blur-2xl" />
+              <div className="relative flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-primary to-teal flex items-center justify-center shadow-md">
+                  <User size={20} className="text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold text-text-primary truncate">{user.name}</p>
-                    {user.role === 'admin' && (
+                    <p className="text-sm font-semibold text-text-primary truncate">
+                      {displayUser.name}
+                    </p>
+                    {displayUser.role === 'admin' && !viewingAs && (
                       <Badge variant="success" size="sm">
                         Admin
                       </Badge>
                     )}
+                    {viewingAs && (
+                      <Badge variant="warning" size="sm">
+                        Impersonating
+                      </Badge>
+                    )}
                   </div>
-                  <p className="text-xs text-text-secondary truncate">{user.email}</p>
+                  <p className="text-xs text-text-secondary truncate">{displayUser.email}</p>
                 </div>
               </div>
             </Card>

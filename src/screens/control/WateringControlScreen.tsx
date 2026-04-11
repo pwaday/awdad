@@ -7,12 +7,20 @@ import Badge from '../../components/ui/Badge';
 import Toggle from '../../components/ui/Toggle';
 import Slider from '../../components/ui/Slider';
 import { useSensorStore } from '../../store/useSensorStore';
+import { useToastStore } from '../../store/useToastStore';
 import { formatRelativeTime } from '../../utils/formatters';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function WateringControlScreen() {
   const { isConnected, connectionType, isWatering, waterNow, lastWatered, moisture } = useSensorStore();
+  const showToast = useToastStore((s) => s.show);
+
+  const handleWater = () => {
+    if (isWatering) return;
+    waterNow(amount);
+    showToast(`Dispensing ${amount}ml \u2014 watering started`, 'success');
+  };
   const [amount, setAmount] = useState(100);
   const [scheduleEnabled, setScheduleEnabled] = useState(true);
   const [smartWatering, setSmartWatering] = useState(true);
@@ -91,7 +99,7 @@ export default function WateringControlScreen() {
           <div className="mt-5 relative">
             <motion.button
               whileTap={isWatering ? undefined : { scale: 0.97 }}
-              onClick={() => !isWatering && waterNow(amount)}
+              onClick={handleWater}
               disabled={isWatering || !isConnected}
               className={`w-full h-13 rounded-xl font-semibold text-base flex items-center justify-center gap-2 transition-colors ${
                 isWatering || !isConnected
